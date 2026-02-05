@@ -68,7 +68,7 @@ Invoke-GraphGet "https://graph.microsoft.com/v1.0/reports/getOffice365ActiveUser
 
 # --- 8) Mailbox checks are high impact; only run if explicitly in-scope ---
 # List recent messages in your own mailbox (Mail.ReadWrite)
-# Invoke-GraphGetAll "https://graph.microsoft.com/v1.0/me/messages?$top=25&$select=receivedDateTime,subject,from"
+Invoke-GraphGetAll "https://graph.microsoft.com/v1.0/me/messages?$top=25&$select=receivedDateTime,subject,from"
 
 # --- 9) Quick “what do I have access to” probes (helps map scope->endpoint reality) ---
 $probe = @(
@@ -78,3 +78,4 @@ $probe = @(
   "https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies?$top=1"
 )
 $probe | % { try { "$_ => OK" | Out-Host; Invoke-GraphGet $_ | Out-Null } catch { "$_ => $($_.Exception.Message)" | Out-Host } }
+
