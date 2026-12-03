@@ -4,7 +4,7 @@ PowerShell helper for token-based Microsoft Graph reconnaissance. Reuses delegat
 
 ## Overview
 
-This script is designed for authorized security assessments where a delegated Microsoft Graph access token is already available (for example, from GraphRunner or similar tooling). It avoids `Connect-MgGraph` and instead performs direct Microsoft Graph API calls using a supplied bearer token.
+This script is designed for authorized security assessments where a delegated Microsoft Graph access token is already available (for example, from GraphRunner, TokenSmith, or TokenTacticsV2 or similar tooling). It avoids `Connect-MgGraph` and instead performs direct Microsoft Graph API calls using a supplied bearer token.
 
 ## Features
 
@@ -39,11 +39,21 @@ Depending on granted scopes and tenant policy enforcement, the script can enumer
 
 ## Usage
 
-1. Obtain a delegated Microsoft Graph access token and store it in a variable (for example, `$tokens.access_token`).
+1. Obtain a delegated Microsoft Graph access token with GraphRunner, TokentacticsV2, or TokenSmith and store it in a variable (for example, `$tokens.access_token`).
 2. Update the script to reference the token variable.
 3. Execute the desired enumeration functions.
 
 All output is returned as parsed JSON objects and can be piped to standard PowerShell cmdlets for filtering or export.
+
+## Manual Devices enumeration with http Graph example
+$headers = @{ Authorization = "Bearer $($tokens.access_token)" }
+$response = Invoke-RestMethod -Method GET -Uri "https://graph.microsoft.com/v1.0/devices" -Headers $headers
+$response.value | Format-Table displayName, deviceId, operatingSystem, isCompliant
+
+## Manual Users enumeration with http Graph example
+$headers = @{ Authorization = "Bearer $($tokens.access_token)" }
+$response = Invoke-RestMethod -Method GET -Uri "https://graph.microsoft.com/v1.0/users" -Headers $headers
+$response.value | Format-Table displayName, userPrincipalName, id
 
 ## Disclaimer
 
