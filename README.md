@@ -45,16 +45,42 @@ Depending on granted scopes and tenant policy enforcement, the script can enumer
 
 All output is returned as parsed JSON objects and can be piped to standard PowerShell cmdlets for filtering or export.
 
-## Manual Devices enumeration with http Graph example
+```
+cd tokentacticsv2
+
+.\Import-tokentactics...
+
+Import-Module ./TokenTactics.psd1
+Get-Help Get-EntraIDTokenFromDeviceCode
+Get-EntraIDTokenFromDeviceCode -Client MSGraph
+$response.access_token
+$response.refresh_token
+
+# Get-AzureTokenFromAuthorizationCode -Client Custom -RedirectUrl "msauth.com.microsoft.MacDockerApp://auth" -ClientID "1fec8e78-bce4-4aaf-ab1b-5451cc387264" -Scope "cb58b23f-9a26-4ef4-9e9e-ca08567ef56c/.default offline_access" -AuthorizationCode $AuthCode
+# $response | Parse-JWTtoken
+
+Get-AzureAuthorizationCode -Scope "offline_access openid profile email UserAuthenticationMethod.Read" -Client Custom -ClientID 4813382a-8fa7-425e-ab75-3b753aab3abb -RedirectUrl "msauth.com.microsoft.azureauthenticator://auth/"
+$AuthCode = Get-Clipboard
+
+# sign-in in browser > dev tools > Network > find auth (?code=) > payload > copy auth code
+Get-AzureTokenFromAuthorizationCode -Client Custom -RedirectUrl "msauth.com.microsoft.azureauthenticator://auth/" -ClientID "4813382a-8fa7-425e-ab75-3b753aab3abb" -Scope "offline_access openid profile email UserAuthenticationMethod.Read" -AuthorizationCode $AuthCode
+
+$response | Parse-JWTtoken
+Parse-JWTtoken $response.access_token
+```
+
+## Manual enumeration with http Graph example
+```
+# /devices
 $headers = @{ Authorization = "Bearer $($tokens.access_token)" }
 $response = Invoke-RestMethod -Method GET -Uri "https://graph.microsoft.com/v1.0/devices" -Headers $headers
 $response.value | Format-Table displayName, deviceId, operatingSystem, isCompliant
 
-## Manual Users enumeration with http Graph example
+# /users
 $headers = @{ Authorization = "Bearer $($tokens.access_token)" }
 $response = Invoke-RestMethod -Method GET -Uri "https://graph.microsoft.com/v1.0/users" -Headers $headers
 $response.value | Format-Table displayName, userPrincipalName, id
-
+```
 ## Disclaimer
 
 This tool is intended for use in environments where you have explicit authorization. Unauthorized use against tenants or data you do not own or manage is prohibited.
